@@ -10,87 +10,38 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_executable(telemetry
-    src/main.cpp
+# Code shared by the application and the tests.
+add_library(telemetry_core STATIC
     src/Config.cpp
     src/Sensor.cpp
     src/DataValidator.cpp
     src/DataLogger.cpp
 )
 
-target_include_directories(telemetry PRIVATE include)
+# PUBLIC: everything that links the library gets these settings too.
+target_include_directories(telemetry_core PUBLIC include)
 
 if(MSVC)
-    target_compile_options(telemetry PRIVATE /W4)
+    target_compile_options(telemetry_core PUBLIC /W4)
 else()
-    target_compile_options(telemetry PRIVATE
+    target_compile_options(telemetry_core PUBLIC
         -Wall -Wextra -pedantic
     )
 endif()
 
-add_executable(test_validator
-    tests/test_validator.cpp
-    src/Sensor.cpp
-    src/DataValidator.cpp
-)
-
-add_executable(test_logger
-    tests/test_logger.cpp
-    src/Sensor.cpp
-    src/DataLogger.cpp
-)
-
-target_include_directories(test_logger PRIVATE include)
-
-if(MSVC)
-    target_compile_options(test_logger PRIVATE /W4)
-else()
-    target_compile_options(test_logger PRIVATE
-        -Wall -Wextra -pedantic
-    )
-endif()
-
-
-target_include_directories(test_validator PRIVATE include)
-
-if(MSVC)
-    target_compile_options(test_validator PRIVATE /W4)
-else()
-    target_compile_options(test_validator PRIVATE
-        -Wall -Wextra -pedantic
-    )
-endif()
-
-
-add_executable(test_config
-    tests/test_config.cpp
-    src/Config.cpp
-)
-
-target_include_directories(test_config PRIVATE include)
-
-if(MSVC)
-    target_compile_options(test_config PRIVATE /W4)
-else()
-    target_compile_options(test_config PRIVATE
-        -Wall -Wextra -pedantic
-    )
-endif()
+add_executable(telemetry src/main.cpp)
+target_link_libraries(telemetry PRIVATE telemetry_core)
 
 enable_testing()
 
-add_test(
-    NAME ConfigTest
-    COMMAND test_config
-)
+add_executable(test_validator tests/test_validator.cpp)
+target_link_libraries(test_validator PRIVATE telemetry_core)
+add_test(NAME DataValidatorTest COMMAND test_validator)
 
-add_test(
-    NAME DataValidatorTest
-    COMMAND test_validator
-)
+add_executable(test_logger tests/test_logger.cpp)
+target_link_libraries(test_logger PRIVATE telemetry_core)
+add_test(NAME DataLoggerTest COMMAND test_logger)
 
-add_test(
-    NAME DataLoggerTest
-    COMMAND test_logger
-)
-
+add_executable(test_config tests/test_config.cpp)
+target_link_libraries(test_config PRIVATE telemetry_core)
+add_test(NAME ConfigTest COMMAND test_config)
