@@ -10,8 +10,8 @@ A C++17 console application that simulates sensor measurements, validates data, 
 - Rejects invalid sensor configurations using exceptions.
 - Handles CSV file opening failures.
 - Records measurements and validation statuses in CSV format.
-- Configures the simulation step count through `config.txt`.
-- Includes automated tests for data validation and CSV logging.
+- Configures the step count and sensor limits through `config.txt`.
+- Includes automated tests for data validation, configuration loading, and CSV logging.
 
 ## Technologies
 
@@ -27,15 +27,18 @@ A C++17 console application that simulates sensor measurements, validates data, 
 ```text
 telemetry-simulator/
 |-- include/
+|   |-- Config.h
 |   |-- Sensor.h
 |   |-- DataValidator.h
 |   |-- DataLogger.h
 |-- src/
 |   |-- main.cpp
+|   |-- Config.cpp
 |   |-- Sensor.cpp
 |   |-- DataValidator.cpp
 |   |-- DataLogger.cpp
 |-- tests/
+|   |-- test_config.cpp
 |   |-- test_validator.cpp
 |   |-- test_logger.cpp
 |-- data/
@@ -48,15 +51,21 @@ telemetry-simulator/
 
 ## Configuration
 
-The `config.txt` file controls the number of simulation steps.
-
-Example:
+The `config.txt` file controls the number of simulation steps and the sensor limits.
 
 ```text
-simulation_steps=5
+simulation_steps=8
+
+# Sensor limits
+temperature.min=-40
+temperature.max=125
+speed.min=0
+speed.max=300
+altitude.min=0
+altitude.max=10000
 ```
 
-The value must be greater than zero. Sensor limits are currently defined in the source code.
+Missing keys use the default values shown above, except `simulation_steps`, which defaults to 5. Unknown keys and invalid values stop the program with an error. Each sensor's starting value (24.5, 80, 120) must be within its limits.
 
 ## Build
 

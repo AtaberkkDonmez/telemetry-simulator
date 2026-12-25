@@ -3,16 +3,15 @@
 #include <iomanip>
 #include <vector>
 #include <fstream>
-#include <string>
 #include <stdexcept>
 
+#include "Config.h"
 #include "Sensor.h"
 #include "DataValidator.h"
 #include "DataLogger.h"
 
 int main() {
     
-    int simulationSteps = 5;
     std::ifstream configFile("config.txt");
 
     if (!configFile.is_open()) {
@@ -20,58 +19,39 @@ int main() {
         return 1;
     }
 
-    std::string line;
+    Config config;
+    std::vector<Sensor> sensors;
 
-    while (std::getline(configFile, line)) {
-        const std::string key = "simulation_steps=";
+    try {
+        config = loadConfig(configFile);
 
-        if (line.find(key) == 0) {
-            try {
-                std::string text = line.substr(key.length());
+        // The Sensor constructor rejects limits that make no sense.
+        sensors.emplace_back(
+            "Temperature", "Celsius", 24.5, -0.3, 0.3,
+            config.temperature.min, config.temperature.max
+        );
 
-                // Ignore trailing spaces and the '\r' of Windows line endings.
-                text.erase(text.find_last_not_of(" \t\r") + 1);
+        sensors.emplace_back(
+            "Speed", "km/h", 80.0, -2.0, 2.0,
+            config.speed.min, config.speed.max
+        );
 
-                std::size_t used = 0;
-                simulationSteps = std::stoi(text, &used);
-
-                // stoi stops at the first non-digit, so reject leftovers.
-                if (used != text.size()) {
-                    throw std::invalid_argument("Unexpected characters.");
-                }
-            }
-            catch (const std::exception&) {
-                std::cerr << "Error: Invalid simulation_steps value.\n";
-                return 1;
-            }
-        }
+        sensors.emplace_back(
+            "Altitude", "m", 120.0, -1.0, 1.0,
+            config.altitude.min, config.altitude.max
+        );
     }
-
-    configFile.close();
-
-    if (simulationSteps <= 0) {
-        std::cerr << "Error: simulation_steps must be greater than zero.\n";
+    catch (const std::invalid_argument& error) {
+        std::cerr << "Error: " << error.what() << '\n';
         return 1;
     }
+
+    const int simulationSteps = config.simulationSteps;
 
     std::cout << "Simulation steps: " << simulationSteps << '\n';
 
 
 
-
-    std::vector<Sensor> sensors;
-
-    sensors.emplace_back(
-        "Temperature", "Celsius", 24.5, -0.3, 0.3, -40.0, 125.0
-    );
-
-    sensors.emplace_back(
-        "Speed", "km/h", 80.0, -2.0, 2.0, 0.0, 300.0
-    );
-
-    sensors.emplace_back(
-        "Altitude", "m", 120.0, -1.0, 1.0, 0.0, 10000.0
-    );
 
     DataValidator validator;
 
