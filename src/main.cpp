@@ -4,6 +4,7 @@
 #include <vector>
 #include <fstream>
 #include <string>
+#include <stdexcept>
 
 #include "Sensor.h"
 #include "DataValidator.h"
@@ -26,9 +27,18 @@ int main() {
 
         if (line.find(key) == 0) {
             try {
-                simulationSteps = std::stoi(
-                    line.substr(key.length())
-                );
+                std::string text = line.substr(key.length());
+
+                // Ignore trailing spaces and the '\r' of Windows line endings.
+                text.erase(text.find_last_not_of(" \t\r") + 1);
+
+                std::size_t used = 0;
+                simulationSteps = std::stoi(text, &used);
+
+                // stoi stops at the first non-digit, so reject leftovers.
+                if (used != text.size()) {
+                    throw std::invalid_argument("Unexpected characters.");
+                }
             }
             catch (const std::exception&) {
                 std::cerr << "Error: Invalid simulation_steps value.\n";
