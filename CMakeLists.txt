@@ -12,6 +12,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_executable(telemetry
     src/main.cpp
+    src/Config.cpp
     src/Sensor.cpp
     src/DataValidator.cpp
     src/DataLogger.cpp
@@ -61,7 +62,27 @@ else()
 endif()
 
 
+add_executable(test_config
+    tests/test_config.cpp
+    src/Config.cpp
+)
+
+target_include_directories(test_config PRIVATE include)
+
+if(MSVC)
+    target_compile_options(test_config PRIVATE /W4)
+else()
+    target_compile_options(test_config PRIVATE
+        -Wall -Wextra -pedantic
+    )
+endif()
+
 enable_testing()
+
+add_test(
+    NAME ConfigTest
+    COMMAND test_config
+)
 
 add_test(
     NAME DataValidatorTest

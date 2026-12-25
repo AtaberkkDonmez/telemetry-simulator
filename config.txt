@@ -1,1 +1,9 @@
 simulation_steps=8
+
+# Sensor limits
+temperature.min=-40
+temperature.max=125
+speed.min=0
+speed.max=300
+altitude.min=0
+altitude.max=10000
