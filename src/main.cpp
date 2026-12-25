@@ -98,12 +98,21 @@ if (!logger.isOpen()) {
 
     std::cout << "\n--- Validation Test ---\n";
 
-Sensor testSensor(
-    "TestSpeed", "km/h", 250.0, -2.0, 2.0, 0.0, 300.0
-);
+    // Starts just below the limit, so one step always exceeds it.
+    Sensor testSensor(
+        "TestSpeed", "km/h", 299.0, 5.0, 6.0, 0.0, 300.0
+    );
 
-std::cout << testSensor.getName() << ": "
-          << (validator.isValid(testSensor) ? "VALID" : "INVALID")
-          << '\n';
+    for (int reading = 1; reading <= 2; ++reading) {
+        std::cout << testSensor.getName() << ": "
+                  << testSensor.getValue() << " "
+                  << testSensor.getUnit()
+                  << " | Status: "
+                  << (validator.isValid(testSensor) ? "VALID" : "INVALID")
+                  << '\n';
+
+        testSensor.simulateMeasurement();
+    }
+
     return 0;
 }
