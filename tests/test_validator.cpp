@@ -87,6 +87,28 @@ int main() {
         return 1;
     }
 
-    std::cout << "All 6 tests passed.\n";
+    // Test 7: Value above the maximum limit
+    Sensor fastSensor(
+        "FastSpeed", "km/h", 299.0, 5.0, 6.0, 0.0, 300.0
+    );
+    fastSensor.simulateMeasurement(); // 299 + [5, 6] -> above 300
+
+    if (validator.isValid(fastSensor)) {
+        std::cerr << "FAIL: Value above maximum was accepted.\n";
+        return 1;
+    }
+
+    // Test 8: Value below the minimum limit
+    Sensor slowSensor(
+        "SlowSpeed", "km/h", 1.0, -6.0, -5.0, 0.0, 300.0
+    );
+    slowSensor.simulateMeasurement(); // 1 + [-6, -5] -> below 0
+
+    if (validator.isValid(slowSensor)) {
+        std::cerr << "FAIL: Value below minimum was accepted.\n";
+        return 1;
+    }
+
+    std::cout << "All 8 tests passed.\n";
     return 0;
 }
